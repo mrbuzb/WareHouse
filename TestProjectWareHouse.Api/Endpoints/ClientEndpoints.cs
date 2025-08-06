@@ -3,56 +3,53 @@ using TestProjectWareHouse.Application.Services;
 
 namespace TestProjectWareHouse.Api.Endpoints;
 
+
+
 public static class ClientEndpoints
 {
-    public static void MapClientEndpoints(this WebApplication app)
+    public static RouteGroupBuilder MapClientEndpoints(this RouteGroupBuilder group)
     {
-        var userGroup = app.MapGroup("/api/client")
-            .WithTags("ClientManagement");
-
-        userGroup.MapGet("/get-by-id",
-        async (long clientId, IClientService _service) =>
+        group.MapGet("/", async (IClientService service) =>
         {
-            return Results.Ok(await _service.GetClientByIdAsync(clientId));
-        })
-        .WithName("GetClientById");
+            return Results.Ok(await service.GetAllAsync());
+        });
 
-        userGroup.MapGet("/get-archived",
-        async (IClientService _service) =>
+        group.MapGet("/archived", async (IClientService service) =>
         {
-            return Results.Ok(await _service.GetAllArchivedClientsAsync());
-        })
-        .WithName("GetArchivedClients");
+            return Results.Ok(await service.GetArchivedAsync());
+        });
 
-        userGroup.MapGet("/get-un-archived",
-        async (IClientService _service) =>
+        group.MapGet("/active", async (IClientService service) =>
         {
-            return Results.Ok(await _service.GetAllUnArchivedClientsAsync());
-        })
-        .WithName("GetUnArchivedClients");
+            return Results.Ok(await service.GetActiveAsync());
+        });
 
-        userGroup.MapPost("/add",
-        async (ClientCreateDto client, IClientService _service) =>
+
+        group.MapGet("/{id:long}", async (long id, IClientService service) =>
         {
-            await _service.AddClientAsync(client);
+            var client = await service.GetByIdAsync(id);
+            return client is not null ? Results.Ok(client) : Results.NotFound();
+        });
+
+        group.MapPost("/", async (ClientCreateDto dto, IClientService service) =>
+        {
+            await service.CreateAsync(dto);
             return Results.Ok();
-        })
-        .WithName("AddClient");
+        });
 
-        userGroup.MapPut("/update",
-        async (ClientGetDto client, IClientService _service) =>
+        group.MapPut("/{id:long}",async(long id,ClientUpdateDto dto, IClientService service) =>
         {
-            await _service.UpdateClientAsync(client);
+            dto.Id = id;
+            await service.UpdateAsync(dto);
             return Results.Ok();
-        })
-        .WithName("UpdateClient");
+        });
 
-        userGroup.MapDelete("/delete",
-        async (long id, IClientService _service) =>
+        group.MapDelete("/{id:long}", async (long id, IClientService service) =>
         {
-            await _service.DeleteClientAsync(id);
+            await service.DeleteAsync(id);
             return Results.Ok();
-        })
-        .WithName("DeleteClient");
+        });
+
+        return group;
     }
 }

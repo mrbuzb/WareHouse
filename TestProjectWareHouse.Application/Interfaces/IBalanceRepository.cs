@@ -4,10 +4,11 @@ namespace TestProjectWareHouse.Application.Interfaces;
 
 public interface IBalanceRepository
 {
-    Task AddBalanceAsync(Balance balance);
-    Task DeleteBalanceAsync(long id);
-    Task UpdateBalanceAsync(Balance balance);
-    Task<Balance?> GetBalanceByMeasurementIdAndResursIdAsync(long measurmentId, long resursId);
-    Task<List<Balance>> GetAllBalanceAsync();
-    Task<Balance> GetBalanceByIdAsync(long id);
+    Task<List<Balance>> GetAllAsync();
+    Task<Balance?> GetByIdAsync(long id);
+    Task<Balance?> GetByResourceAndMeasurementAsync(long resourceId, long measurementId);
+    Task AddAsync(Balance balance);
+    void Update(Balance balance);
+    void Delete(Balance balance);
+    Task<bool> SaveChangesAsync();
 }

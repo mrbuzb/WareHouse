@@ -4,44 +4,33 @@ using TestProjectWareHouse.Domain.Entities;
 
 namespace TestProjectWareHouse.Infrastructure.Persistance.Repositories;
 
-public class MeasurementRepository(AppDbContext _context) : IMeasurementRepository
+public class MeasurementRepository : IMeasurementRepository
 {
-    public async Task AddMeasurementAsync(Measurement measurement)
+    private readonly AppDbContext _context;
+
+    public MeasurementRepository(AppDbContext context)
     {
+        _context = context;
+    }
+
+    public async Task<List<Measurement>> GetAllAsync() => await _context.Measurements.ToListAsync();
+    public async Task<List<Measurement>> GetArchivedAsync() =>
+    await _context.Measurements.Where(m => m.IsArchived).ToListAsync();
+
+    public async Task<List<Measurement>> GetActiveAsync() =>
+        await _context.Measurements.Where(m => !m.IsArchived).ToListAsync();
+
+
+    public async Task<Measurement?> GetByIdAsync(long id) => await _context.Measurements.FindAsync(id);
+
+    public async Task<bool> ExistsByNameAsync(string name) =>
+        await _context.Measurements.AnyAsync(m => m.Name == name);
+
+    public async Task AddAsync(Measurement measurement) =>
         await _context.Measurements.AddAsync(measurement);
-        await _context.SaveChangesAsync();
-    }
 
-    public async Task DeleteMeasurementAsync(long id)
-    {
-        var measurement = await GetMeasurementByIdAsync(id);
-        _context.Measurements.Remove(measurement);
-        await _context.SaveChangesAsync();
-    }
+    public void Update(Measurement measurement) => _context.Measurements.Update(measurement);
 
-    public async Task<List<Measurement>> GetAllArchivedMeasurementsAsync()
-    {
-        return await _context.Measurements.Where(x => x.IsArchive == true).ToListAsync();
-    }
-
-    public async Task<List<Measurement>> GetAllUnArchivedMeasurementsAsync()
-    {
-        return await _context.Measurements.Where(x => x.IsArchive == false).ToListAsync();
-    }
-
-    public async Task<Measurement> GetMeasurementByIdAsync(long id)
-    {
-        var measurement = await _context.Measurements.FirstOrDefaultAsync(x => x.Id == id);
-        if (measurement == null)
-        {
-            throw new Exception($"Measurement with id {id} not found");
-        }
-        return measurement;
-    }
-
-    public async Task UpdateMeasurementAsync(Measurement measurement)
-    {
-        _context.Measurements.Update(measurement);
-        await _context.SaveChangesAsync();
-    }
+    public void Delete(Measurement measurement) => _context.Measurements.Remove(measurement);
+    public async Task<bool> SaveChangesAsync() => await _context.SaveChangesAsync() > 0;
 }

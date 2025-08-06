@@ -18,13 +18,27 @@ namespace TestProjectWareHouse.Api
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowLocalhost5173", policy =>
+                {
+                    policy.WithOrigins(
+                        "http://localhost:4200",
+                        "http://localhost:5173"
+                    )
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+                });
+            });
+
             builder.ConfigureDataBase();
             builder.Services.ConfigureDependecies();
 
 
             var app = builder.Build();
 
-
+            app.UseCors("AllowLocalhost5173");
+            app.UseCors(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
             using (var scope = app.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -42,10 +56,25 @@ namespace TestProjectWareHouse.Api
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-            app.MapResursEndpoints();
-            app.MapMeasurementEndpoints();
-            app.MapClientEndpoints();
-            app.MapReceptionResourceEndpoints();
+
+            app.MapGroup("/api/resources")
+            .MapResourceEndpoints();
+
+            app.MapGroup("/api/clients")
+            .MapClientEndpoints();
+
+            app.MapGroup("/api/measurements")
+            .MapMeasurementEndpoints();
+
+            app.MapGroup("/api/receptions")
+            .MapReceptionDocumentEndpoints();
+
+            app.MapGroup("/api/shipments")
+            .MapShipmentDocumentEndpoints();
+
+            app.MapGroup("/api/balances")
+            .MapBalanceEndpoints();
+
             app.MapControllers();
 
             app.Run();

@@ -3,56 +3,55 @@ using TestProjectWareHouse.Application.Services;
 
 namespace TestProjectWareHouse.Api.Endpoints;
 
+
+
 public static class MeasurementEndpoints
 {
-    public static void MapMeasurementEndpoints(this WebApplication app)
+    public static RouteGroupBuilder MapMeasurementEndpoints(this RouteGroupBuilder group)
     {
-        var userGroup = app.MapGroup("/api/measurement")
-            .WithTags("MeasurementManagement");
-
-        userGroup.MapGet("/get-by-id",
-        async (long measurementId, IMeasurementService _service) =>
+        group.MapGet("/", async (IMeasurementService service) =>
         {
-            return Results.Ok(await _service.GetMeasurementsByIdAsync(measurementId));
-        })
-        .WithName("GetMeasurementById");
+            return Results.Ok(await service.GetAllAsync());
+        });
 
-        userGroup.MapGet("/get-archived",
-        async (IMeasurementService _service) =>
+        group.MapGet("/archived", async (IMeasurementService service) =>
         {
-            return Results.Ok(await _service.GetAllArchivedMeasurementsAsync());
-        })
-        .WithName("GetArchivedMeasurements");
+            return Results.Ok(await service.GetArchivedAsync());
+        });
 
-        userGroup.MapGet("/get-un-archived",
-        async (IMeasurementService _service) =>
+        group.MapGet("/active", async (IMeasurementService service) =>
         {
-            return Results.Ok(await _service.GetAllUnArchivedMeasurementsAsync());
-        })
-        .WithName("GetUnArchivedMeasurements");
+            return Results.Ok(await service.GetActiveAsync());
+        });
 
-        userGroup.MapPost("/add",
-        async (MeasurementCreateDto measurement, IMeasurementService _service) =>
+
+        group.MapGet("/{id:long}", async (long id, IMeasurementService service) =>
         {
-            await _service.AddMeasurementAsync(measurement);
+            var measurement = await service.GetByIdAsync(id);
+            return measurement is not null ? Results.Ok(measurement) : Results.NotFound();
+        });
+
+        group.MapPost("/", async (MeasurementCreateDto dto, IMeasurementService service) =>
+        {
+            await service.CreateAsync(dto);
             return Results.Ok();
-        })
-        .WithName("AddMeasurements");
+        });
 
-        userGroup.MapPut("/update",
-        async (MeasurementGetDto measurement, IMeasurementService _service) =>
+        group.MapPut("/{id:long}", async (long id, MeasurementUpdateDto dto, IMeasurementService service) =>
         {
-            await _service.UpdateMeasurementAsync(measurement);
+            dto.Id = id;
+            await service.UpdateAsync(dto);
             return Results.Ok();
-        })
-        .WithName("UpdateMeasurement");
+        });
 
-        userGroup.MapDelete("/delete",
-        async (long id, IMeasurementService _service) =>
+
+
+        group.MapDelete("/{id:long}", async (long id, IMeasurementService service) =>
         {
-            await _service.DeleteMeasurementAsync(id);
+            await service.DeleteAsync(id);
             return Results.Ok();
-        })
-        .WithName("DeleteMeasurement");
+        });
+
+        return group;
     }
 }

@@ -4,10 +4,11 @@ namespace TestProjectWareHouse.Application.Services;
 
 public interface IMeasurementService
 {
-    Task AddMeasurementAsync(MeasurementCreateDto measurement);
-    Task DeleteMeasurementAsync(long id);
-    Task UpdateMeasurementAsync(MeasurementGetDto measurement);
-    Task<List<MeasurementGetDto>> GetAllUnArchivedMeasurementsAsync();
-    Task<List<MeasurementGetDto>> GetAllArchivedMeasurementsAsync();
-    Task<MeasurementGetDto> GetMeasurementsByIdAsync(long id);
+    Task<List<MeasurementDto>> GetAllAsync();
+    Task<List<MeasurementDto>> GetArchivedAsync();
+    Task<List<MeasurementDto>> GetActiveAsync();
+    Task<MeasurementDto?> GetByIdAsync(long id);
+    Task CreateAsync(MeasurementCreateDto dto);
+    Task UpdateAsync(MeasurementUpdateDto dto);
+    Task DeleteAsync(long id);
 }

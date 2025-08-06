@@ -4,53 +4,90 @@ using TestProjectWareHouse.Domain.Entities;
 
 namespace TestProjectWareHouse.Application.Services;
 
-public class ClientService(IClientRepository _repo) : IClientService
+public class ClientService : IClientService
 {
-    public async Task AddClientAsync(ClientCreateDto client)
+    private readonly IClientRepository _repository;
+
+    public ClientService(IClientRepository repository)
     {
-        await _repo.AddClientAsync(new Client { IsArchive = false, Location = client.Location, Name = client.Name });
+        _repository = repository;
     }
 
-    public async Task DeleteClientAsync(long id)
+    public async Task<List<ClientDto>> GetAllAsync()
     {
-        await _repo.DeleteClientAsync(id);
-    }
-
-    public async Task<List<ClientGetDto>> GetAllArchivedClientsAsync()
-    {
-        var clients =await _repo.GetAllArchivedClientsAsync();
-        return clients.Select(Converter).ToList();
-    }
-
-    public async Task<List<ClientGetDto>> GetAllUnArchivedClientsAsync()
-    {
-        var clients = await _repo.GetAllUnArchivedClientsAsync();
-        return clients.Select(Converter).ToList();
-    }
-
-    public async Task<ClientGetDto> GetClientByIdAsync(long id)
-    {
-        return Converter(await _repo.GetClientByIdAsync(id));
-    }
-
-    public async Task UpdateClientAsync(ClientGetDto client)
-    {
-        var clientEntity =await _repo.GetClientByIdAsync(client.Id);
-        clientEntity.Location = client.Location;
-        clientEntity.Name = client.Name;
-        clientEntity.IsArchive = client.IsArchive;
-        await _repo.UpdateClientAsync(clientEntity);
-    }
-    private ClientGetDto Converter(Client client)
-    {
-        return new ClientGetDto
+        var clients = await _repository.GetAllAsync();
+        return clients.Select(c => new ClientDto
         {
-            IsArchive = client.IsArchive,
+            Id = c.Id,
+            Name = c.Name,
+            Address = c.Address,
+            IsArchived = c.IsArchived
+        }).ToList();
+    }
+
+    public async Task<List<ClientDto>> GetArchivedAsync()
+    {
+        var clients = await _repository.GetArchivedAsync();
+        return clients.Select(c => new ClientDto { Id = c.Id, Name = c.Name, Address = c.Address, IsArchived = c.IsArchived }).ToList();
+    }
+
+    public async Task<List<ClientDto>> GetActiveAsync()
+    {
+        var clients = await _repository.GetActiveAsync();
+        return clients.Select(c => new ClientDto { Id = c.Id, Name = c.Name, Address = c.Address, IsArchived = c.IsArchived }).ToList();
+    }
+
+
+
+    public async Task<ClientDto?> GetByIdAsync(long id)
+    {
+        var client = await _repository.GetByIdAsync(id);
+        if (client == null) return null;
+
+        return new ClientDto
+        {
             Id = client.Id,
-            Location = client.Location,
-            Name = client.Name
+            Name = client.Name,
+            Address = client.Address,
+            IsArchived = client.IsArchived
         };
     }
-        
-        
+
+    public async Task CreateAsync(ClientCreateDto dto)
+    {
+        var client = new Client
+        {
+            Name = dto.Name,
+            Address = dto.Address,
+            IsArchived = dto.IsArchived
+        };
+        await _repository.AddAsync(client);
+        await _repository.SaveChangesAsync();
     }
+
+    public async Task UpdateAsync(ClientUpdateDto dto)
+    {
+        var client = await _repository.GetByIdAsync(dto.Id);
+        if (client == null) throw new KeyNotFoundException("Client not found");
+
+        if (!string.IsNullOrWhiteSpace(dto.Name))
+            client.Name = dto.Name;
+
+        if (!string.IsNullOrWhiteSpace(dto.Address))
+            client.Address = dto.Address;
+
+        client.IsArchived = dto.IsArchived;
+
+        _repository.Update(client);
+        await _repository.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(long id)
+    {
+        var client = await _repository.GetByIdAsync(id);
+        if (client == null) throw new KeyNotFoundException("Client not found");
+
+        _repository.Delete(client);
+        await _repository.SaveChangesAsync();
+    }
+}

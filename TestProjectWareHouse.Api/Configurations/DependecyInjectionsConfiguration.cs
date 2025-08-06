@@ -8,15 +8,18 @@ public static class DependecyInjectionsConfiguration
 {
     public static void ConfigureDependecies(this IServiceCollection services)
     {
-        services.AddScoped<IResursService, ResursService>();
-        services.AddScoped<IResursRepository, ResursRepository>();
-        services.AddScoped<IMeasurementService, MeasurementService>();
-        services.AddScoped<IMeasurementRepository, MeasurementRepository>();
-        services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<IResourceRepository, ResourceRepository>();
         services.AddScoped<IClientRepository, ClientRepository>();
-        services.AddScoped<IReceptionResourceService, ReceptionResourceService>();
-        services.AddScoped<IReceptionResourceRepository, ReceptionResourceRepository>();
-        services.AddScoped<IBalanceService, BalanceService>();
+        services.AddScoped<IMeasurementRepository, MeasurementRepository>();
+        services.AddScoped<IReceptionDocumentRepository, ReceptionDocumentRepository>();
+        services.AddScoped<IShipmentDocumentRepository, ShipmentDocumentRepository>();
         services.AddScoped<IBalanceRepository, BalanceRepository>();
+
+        services.AddScoped<IResourceService, ResourceService>();
+        services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<IMeasurementService, MeasurementService>();
+        services.AddScoped<IReceptionDocumentService, ReceptionDocumentService>();
+        services.AddScoped<IShipmentDocumentService, ShipmentDocumentService>();
+        services.AddScoped<IBalanceService, BalanceService>();
     }
 }
